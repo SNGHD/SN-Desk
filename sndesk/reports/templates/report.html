@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ ticker }} report - SN Desk</title>
+<style>
+  @page { size: a4 portrait; margin: 1.4cm; }
+  body { font-family: Helvetica, Arial, sans-serif; font-size: 9.5pt; color: #1d2330; margin: 0 auto; max-width: 900px; }
+  h1 { font-size: 20pt; margin: 0; }
+  h2 { font-size: 11.5pt; border-bottom: 2px solid #f39c12; padding-bottom: 3px; margin: 18px 0 8px; text-transform: uppercase; letter-spacing: .04em; }
+  .muted { color: #6b7280; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { padding: 3px 5px; border-bottom: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+  th { background: #f3f4f6; font-size: 8.5pt; text-transform: uppercase; }
+  td.num, th.num { text-align: right; }
+  .pos { color: #15803d; } .neg { color: #b91c1c; }
+  .flag { background: #fff4e5; border-left: 3px solid #f39c12; padding: 4px 8px; margin: 3px 0; }
+  .kv td.k { color: #6b7280; width: 22%; } .kv td.v { width: 28%; font-weight: bold; }
+  img { width: 100%; }
+  .brand { color: #f39c12; font-weight: bold; letter-spacing: .12em; }
+  .small { font-size: 8pt; }
+</style>
+</head>
+<body>
+<table><tr>
+  <td><span class="brand">SN DESK</span><h1>{{ stats.get('Name') or ticker }} ({{ ticker }})</h1>
+    <span class="muted">{{ subtitle }}</span></td>
+  <td class="num"><span style="font-size:18pt;font-weight:bold">{{ stats.get('Price')|fmt }}</span> {{ stats.get('Currency') or '' }}<br>
+    <span class="{{ 'pos' if (stats.get('Change') or 0) >= 0 else 'neg' }}">{{ stats.get('Change')|fmt('chg') }}</span><br>
+    <span class="muted small">Generated {{ generated }} · prices: {{ provider }}</span></td>
+</tr></table>
+
+{% if chart %}<img src="{{ chart }}" alt="price chart">{% endif %}
+
+<h2>Key statistics</h2>
+<table class="kv">
+{% for i in range(0, stat_items|length, 2) %}
+  <tr>
+    {% for k, v in stat_items[i:i+2] %}<td class="k">{{ k }}</td><td class="v">{{ v|fmt(stat_fmts.get(k, 'num')) }}</td>{% endfor %}
+  </tr>
+{% endfor %}
+</table>
+{% if description %}<p class="small muted">{{ description }}</p>{% endif %}
+
+<h2>Risk summary (3 years)</h2>
+{% if risk %}
+<table class="kv">
+  <tr><td class="k">Total return</td><td class="v">{{ risk.get('total_return')|fmt('pct') }}</td><td class="k">CAGR</td><td class="v">{{ risk.get('cagr')|fmt('pct') }}</td></tr>
+  <tr><td class="k">Volatility</td><td class="v">{{ risk.get('volatility')|fmt('pct') }}</td><td class="k">Beta vs benchmark</td><td class="v">{{ risk.get('beta')|fmt }}</td></tr>
+  <tr><td class="k">Sharpe</td><td class="v">{{ risk.get('sharpe')|fmt }}</td><td class="k">Sortino</td><td class="v">{{ risk.get('sortino')|fmt }}</td></tr>
+  <tr><td class="k">Max drawdown</td><td class="v">{{ risk.get('max_drawdown')|fmt('pct') }}</td><td class="k">1-day VaR 95% / 99%</td><td class="v">{{ risk.get('var95_1d')|fmt('pct') }} / {{ risk.get('var99_1d')|fmt('pct') }}</td></tr>
+</table>
+{% else %}<p class="muted">Price history unavailable.</p>{% endif %}
+{% for f in risk_flags %}<div class="flag">⚠ {{ f }}</div>{% endfor %}
+{% if rel_chart %}<img src="{{ rel_chart }}" alt="relative performance">{% endif %}
+
+{% if holdings %}
+<h2>Top holdings</h2>
+<table><tr>{% for k in holdings[0].keys() %}<th>{{ k|replace('_',' ') }}</th>{% endfor %}</tr>
+{% for h in holdings %}<tr>{% for v in h.values() %}<td>{{ v|fmt('pct') if v is number and v < 1 else v }}</td>{% endfor %}</tr>{% endfor %}
+</table>
+{% endif %}
+
+<h2>Insider activity</h2>
+{% if net %}
+<table><tr><th>Window</th><th class="num">Bought</th><th class="num">Sold</th><th class="num">Net</th><th class="num">Buyers</th><th class="num">Sellers</th></tr>
+{% for n in net %}<tr><td>{{ n.window }}</td><td class="num">{{ n.buy_value|fmt('money') }}</td><td class="num">{{ n.sell_value|fmt('money') }}</td>
+<td class="num {{ 'pos' if n.net_value >= 0 else 'neg' }}">{{ n.net_value|fmt('money') }}</td><td class="num">{{ n.buyers }}</td><td class="num">{{ n.sellers }}</td></tr>{% endfor %}
+</table>{% endif %}
+{% for c in clusters %}<div class="flag">Cluster buy: {{ c.insiders }} insiders bought {{ c.total_value|fmt('money') }} between {{ c.first }} and {{ c.last }}</div>{% endfor %}
+{% if insiders %}
+<table><tr><th>Date</th><th>Insider</th><th>Role</th><th>Side</th><th class="num">Shares</th><th class="num">Price</th><th class="num">Value</th></tr>
+{% for r in insiders %}<tr><td>{{ r.tx_date }}</td><td>{{ r.owner_name }}</td><td>{{ r.role }}</td><td class="{{ 'pos' if r.code == 'P' else 'neg' }}">{{ 'BUY' if r.code == 'P' else 'SELL' }}</td>
+<td class="num">{{ r.shares|fmt('int') }}</td><td class="num">{{ r.price|fmt }}</td><td class="num">{{ r.value|fmt('money') }}</td></tr>{% endfor %}
+</table>
+{% else %}<p class="muted">No open-market insider trades in the last 180 days (or SEC data not configured).</p>{% endif %}
+
+<h2>Analyst ratings</h2>
+{% set cons = analyst.get('consensus') or {} %}{% set tg = analyst.get('targets') or {} %}
+<table class="kv">
+  <tr><td class="k">Consensus</td><td class="v">{{ cons.get('current') or '–' }} ({{ cons.get('score')|fmt }})</td><td class="k">Change 1m / 3m</td><td class="v">{{ cons.get('change_1m')|fmt }} / {{ cons.get('change_3m')|fmt }}</td></tr>
+  <tr><td class="k">Target mean / median</td><td class="v">{{ tg.get('mean')|fmt }} / {{ tg.get('median')|fmt }}</td><td class="k">Target low / high</td><td class="v">{{ tg.get('low')|fmt }} / {{ tg.get('high')|fmt }}</td></tr>
+</table>
+{% if analyst_changes %}
+<table><tr><th>Date</th><th>Firm</th><th>Action</th><th>From</th><th>To</th><th class="num">Target</th></tr>
+{% for r in analyst_changes %}<tr><td>{{ (r.get('date')|string)[:10] }}</td><td>{{ r.get('firm') }}</td><td>{{ r.get('action') }}</td><td>{{ r.get('from_grade') }}</td><td>{{ r.get('to_grade') }}</td><td class="num">{{ r.get('price_target')|fmt }}</td></tr>{% endfor %}
+</table>{% endif %}
+
+<h2>News &amp; filings</h2>
+{% if news %}<table>{% for n in news %}<tr><td class="small muted" style="width:16%">{{ (n.ts|string)[:16]|replace('T',' ') }}</td>
+<td><a href="{{ n.url }}">{{ n.headline }}</a> <span class="muted small">{{ n.source or '' }}</span></td>
+<td class="num {{ 'pos' if (n.sentiment or 0) > 0 else ('neg' if (n.sentiment or 0) < 0 else '') }}" style="width:8%">{{ n.sentiment|fmt }}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No news available.</p>{% endif %}
+{% if events %}<table><tr><th>Filed</th><th>Form</th><th>8-K items</th></tr>
+{% for e in events %}<tr><td>{{ e.filed }}</td><td><a href="{{ e.url }}">{{ e.form }}</a></td><td>{{ e.item_text }}</td></tr>{% endfor %}</table>{% endif %}
+
+{% if errors %}<h2>Data gaps</h2><ul class="small muted">{% for k, v in errors.items() %}<li>{{ k }}: {{ v }}</li>{% endfor %}</ul>{% endif %}
+<p class="small muted">Research only. Generated by SN Desk from public data; not investment advice.</p>
+</body>
+</html>

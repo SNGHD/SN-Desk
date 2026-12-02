@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Morning brief - {{ date }}</title>
+<style>
+  body { font-family: Helvetica, Arial, sans-serif; font-size: 10pt; color: #1d2330; max-width: 860px; margin: 16px auto; padding: 0 16px; }
+  h1 { font-size: 18pt; margin: 0 0 4px; } h2 { font-size: 11pt; border-bottom: 2px solid #f39c12; padding-bottom: 3px; margin: 18px 0 6px; text-transform: uppercase; }
+  table { width: 100%; border-collapse: collapse; } td, th { padding: 3px 6px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+  th { background: #f3f4f6; font-size: 8.5pt; } .num { text-align: right; } .pos { color: #15803d; } .neg { color: #b91c1c; }
+  .brand { color: #f39c12; font-weight: bold; letter-spacing: .12em; } .muted { color: #6b7280; font-size: 8.5pt; }
+</style></head>
+<body>
+<span class="brand">SN DESK</span><h1>Morning brief</h1><div class="muted">{{ date }}</div>
+
+<h2>Macro</h2>
+<table>{% for m in macro %}<tr><td>{{ m.name }}</td><td class="num">{{ m.last|fmt }}</td>
+<td class="num {{ 'pos' if (m.change_pct or 0) >= 0 else 'neg' }}">{{ m.change_pct|fmt('chg') }}</td></tr>{% endfor %}</table>
+
+<h2>Watchlist</h2>
+<table><tr><th>Symbol</th><th class="num">Last</th><th class="num">Change</th></tr>
+{% for m in moves %}<tr><td>{{ m.symbol }}</td><td class="num">{{ m.last|fmt }}</td><td class="num {{ 'pos' if (m.change_pct or 0) >= 0 else 'neg' }}">{{ m.change_pct|fmt('chg') }}</td></tr>{% endfor %}</table>
+
+<h2>Overnight news</h2>
+{% if news %}<table>{% for n in news %}<tr><td style="width:9%"><b>{{ n.ticker }}</b></td><td><a href="{{ n.url }}">{{ n.headline }}</a> <span class="muted">{{ n.source }}</span></td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No watchlist headlines in the last 18 hours.</p>{% endif %}
+
+<h2>Insider moves (last 4 days)</h2>
+{% if wl_insider %}<table><tr><th>Ticker</th><th>Insider</th><th>Role</th><th>Side</th><th class="num">Value</th><th>Filed</th></tr>
+{% for r in wl_insider %}<tr><td>{{ r.ticker }}</td><td>{{ r.owner_name }}</td><td>{{ r.role }}</td><td class="{{ 'pos' if r.code=='P' else 'neg' }}">{{ r.side }}</td><td class="num">{{ r.value|fmt('money') }}</td><td>{{ (r.filed_at|string)[:10] }}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No watchlist insider trades.</p>{% endif %}
+{% if big_buys %}<p><b>Largest insider purchases market-wide</b></p>
+<table>{% for r in big_buys %}<tr><td>{{ r.ticker }}</td><td>{{ r.owner_name }} ({{ r.role }})</td><td class="num">{{ r.value|fmt('money') }}</td></tr>{% endfor %}</table>{% endif %}
+{% if clusters %}<p><b>Cluster buys (14 days)</b></p>
+<table>{% for c in clusters %}<tr><td>{{ c.ticker }}</td><td>{{ c.insiders }} insiders</td><td class="num">{{ c.total_value|fmt('money') }}</td><td>{{ c.first }} → {{ c.last }}</td></tr>{% endfor %}</table>{% endif %}
+
+<h2>Earnings this week</h2>
+{% if earnings %}<table>{% for e in earnings %}<tr><td>{{ e.date }}</td><td>{{ e.ticker }}</td><td>{{ e.time or '' }}</td><td class="num">EPS est {{ e.eps_est|fmt }}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">None on the watchlist.</p>{% endif %}
+
+<h2>Paper portfolio</h2>
+<p>Equity {{ balance.equity|fmt('money') }} · cash {{ balance.cash|fmt('money') }} · total return {{ balance.total_return|fmt('chg') }}</p>
+{% if errors %}<p class="muted">Gaps: {% for k, v in errors.items() %}{{ k }} ({{ v[:80] }}); {% endfor %}</p>{% endif %}
+</body></html>

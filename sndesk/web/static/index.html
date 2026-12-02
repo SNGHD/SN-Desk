@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SN Desk Terminal</title>
+<link rel="stylesheet" href="/static/css/terminal.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ctext x='4' y='23' font-family='monospace' font-weight='700' font-size='17' fill='%23ff9e1b'%3ESN%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand"><span class="sn">SN</span><span class="cap">DESK</span></div>
+  <div id="cmdwrap">
+    <span class="prompt">&gt;</span>
+    <input id="cmd" autocomplete="off" spellcheck="false" placeholder="AAPL  ·  AAPL GP  ·  SPY REPORT  ·  BUY 10 AAPL  ·  HELP">
+    <span class="go">GO</span>
+    <div id="suggest" hidden></div>
+  </div>
+  <div id="active" title="Active ticker - linked panels follow it">
+    <span class="lbl">SEC</span><span id="activeTicker">—</span>
+  </div>
+  <nav id="layouts"></nav>
+  <div id="clocks"><span id="clkLocal"></span><span id="clkNY"></span><span id="mkt"></span></div>
+  <button id="addPanel" class="tbtn" title="Add panel">＋</button>
+</header>
+<div id="tape"><div id="tapeInner"></div></div>
+<div id="banner" hidden></div>
+<main id="grid"></main>
+<footer id="statusbar">
+  <span id="status">Ready</span>
+  <span class="spacer"></span>
+  <span id="feeds" title="Data quality - type DQ"></span>
+  <span id="provider"></span>
+  <span id="disclaimer" title="See DISCLAIMER.md">Research &amp; paper trading only · not investment advice</span>
+  <span class="keys">/ command · Alt+1-9 panel · Alt+W close · Alt+R refresh · Alt+S save layout</span>
+</footer>
+<div id="toasts"></div>
+<div id="tooltip" hidden></div>
+<dialog id="menu"><div id="menuBody"></div><form method="dialog"><button class="tbtn">Close</button></form></dialog>
+<script src="/static/js/format.js"></script>
+<script src="/static/js/charts.js"></script>
+<script src="/static/js/render.js"></script>
+<script src="/static/js/core.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# SN Desk - Python 3.10+
+fastapi>=0.110
+uvicorn>=0.29
+pandas>=2.2
+numpy>=1.26
+scipy>=1.11
+requests>=2.31
+yfinance>=0.2.54
+apscheduler>=3.10,<4
+jinja2>=3.1
+matplotlib>=3.8
+xhtml2pdf>=0.2.11
+anthropic>=0.40
+websockets>=12
+lxml>=5
+pypdf>=4
+tomli>=2.0; python_version < "3.11"
+tzdata; sys_platform == "win32"
+
+# notebooks & tests
+ipykernel>=6
+pytest>=8
+
+# optional
+# pytrends          # Google Trends in the sentiment panel

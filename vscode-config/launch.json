@@ -1,0 +1,45 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "SN Desk terminal",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/SNDesk.py",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "SN Desk (offline demo, synthetic prices)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/SNDesk.py",
+      "args": ["--synthetic"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Report: SPY",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/SNDesk.py",
+      "args": ["report", "SPY"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Morning brief (build only)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/SNDesk.py",
+      "args": ["brief"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Backtest: SMA cross AAPL MSFT",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/SNDesk.py",
+      "args": ["backtest", "sma_cross", "AAPL", "MSFT", "--start", "2018-01-01"],
+      "console": "integratedTerminal"
+    }
+  ]
+}

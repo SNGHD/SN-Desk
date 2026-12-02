@@ -1,0 +1,102 @@
+# SN Desk configuration
+# ------------------------------------------------------------------
+# Copy this file to config.toml (SNDesk.py does it on first run).
+# config.toml is git-ignored: put your API keys there, never in code.
+# Every key is optional - panels tell you when they need one.
+# Any value can also be set with an environment variable, e.g.
+#   SNDESK__KEYS__FINNHUB=abc123
+
+[app]
+host = "127.0.0.1"          # local only. The terminal has no login: do not expose it to a network
+allow_remote = false        # must be true before any host other than localhost is accepted
+port = 8050
+open_browser = true
+data_dir = "data"           # database, logs and reports
+timezone = "Europe/Oslo"
+risk_free_rate = 0.04       # used for Sharpe ratios
+benchmark = "SPY"
+
+[sec]
+# REQUIRED for insider (Form 4), 13F, 13D/G and filings panels.
+# The SEC asks for a name and contact e-mail in every request.
+user_agent = "SN Desk your-email@example.com"
+requests_per_second = 8     # SEC limit is 10
+
+[market_data]
+# yahoo (free, no key, unofficial) | alpaca | tiingo | polygon | twelve_data | alpha_vantage | stooq | synthetic
+provider = "yahoo"
+quote_ttl_seconds = 15
+bars_ttl_seconds = 900
+
+[paper]
+# Fake money only. No shorting and no margin in version one.
+starting_cash = 100000
+commission_per_share = 0.005
+commission_min = 1.0
+commission_max_pct = 0.01
+spread_bps = 5.0             # assumed spread when no bid/ask is available
+slippage_bps = 2.0
+impact_bps = 100.0           # square-root market impact coefficient
+max_participation = 0.10     # max share of volume per fill (partial fills above that)
+fill_when_market_closed = false
+
+[keys]
+finnhub = ""                 # https://finnhub.io  - news, recommendations, peers, earnings calendar
+fmp = ""                     # https://financialmodelingprep.com - fundamentals, price targets
+alpha_vantage = ""
+tiingo = ""                  # good for backtests (split factors + dividends)
+twelve_data = ""
+polygon = ""
+fred = ""                    # https://fred.stlouisfed.org/docs/api/api_key.html - release calendar (series work without)
+alpaca_key_id = ""           # https://alpaca.markets - data + live news websocket
+alpaca_secret = ""
+quiver = ""                  # Quiver Quantitative (congress trades, paid)
+unusual_whales = ""          # options flow (paid)
+openfigi = ""                # optional, raises rate limits
+anthropic = ""               # AI analyst panel - https://console.anthropic.com
+reddit_client_id = ""        # create a "script" app at https://www.reddit.com/prefs/apps
+reddit_client_secret = ""
+
+[ai]
+model = "claude-sonnet-5-5"
+max_tokens = 2000
+max_filing_chars = 250000
+
+[alerts]
+default_channels = ["ui"]
+telegram_bot_token = ""      # talk to @BotFather, then get your chat id from @userinfobot
+telegram_chat_id = ""
+discord_webhook = ""         # Server settings -> Integrations -> Webhooks
+smtp_host = ""               # e.g. smtp.gmail.com (use an app password)
+smtp_port = 587
+smtp_user = ""
+smtp_password = ""
+email_from = ""
+email_to = ""
+
+[scheduler]
+enabled = true
+order_check_seconds = 15
+insider_feed_minutes = 5
+news_minutes = 10
+alerts_seconds = 60
+macro_minutes = 60
+morning_brief = "07:30"      # weekdays, in [app] timezone
+morning_brief_enabled = true
+screener_refresh = "06:00"
+
+[sources]
+# Senate eFD (efdsearch.senate.gov) makes every visitor accept terms of use (no commercial use, no
+# fundraising, no credit decisions). SN Desk will NOT accept them for you. Read them, and only if you
+# agree and your use is personal and non-commercial, set this to true. See DATA_SOURCES.md.
+senate_efd_accept_terms = false
+alpaca_news_stream = false   # needs Alpaca keys
+crypto_stream = ""           # "binance" or "coinbase" for live crypto ticks
+crypto_stream_symbols = ["BTCUSDT", "ETHUSDT"]
+
+[watchlist]
+symbols = ["SPY", "AAPL", "MSFT", "NVDA", "AMZN", "EQNR.OL"]
+
+[screener]
+universe = "sp100"           # sp100 + your watchlist
+extra_symbols = []

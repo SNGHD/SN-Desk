@@ -1,0 +1,30 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Setup: create .venv and install requirements",
+      "type": "shell",
+      "windows": { "command": "py -3 -m venv .venv; .\\.venv\\Scripts\\python.exe -m pip install --upgrade pip; .\\.venv\\Scripts\\python.exe -m pip install -r requirements.txt" },
+      "osx": { "command": "python3 -m venv .venv && .venv/bin/pip install -r requirements.txt" },
+      "linux": { "command": "python3 -m venv .venv && .venv/bin/pip install -r requirements.txt" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run SN Desk",
+      "type": "shell",
+      "windows": { "command": ".\\.venv\\Scripts\\python.exe SNDesk.py" },
+      "osx": { "command": ".venv/bin/python SNDesk.py" },
+      "linux": { "command": ".venv/bin/python SNDesk.py" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run tests",
+      "type": "shell",
+      "windows": { "command": ".\\.venv\\Scripts\\python.exe -m pytest tests -q" },
+      "osx": { "command": ".venv/bin/python -m pytest tests -q" },
+      "linux": { "command": ".venv/bin/python -m pytest tests -q" },
+      "group": "test",
+      "problemMatcher": []
+    }
+  ]
+}
