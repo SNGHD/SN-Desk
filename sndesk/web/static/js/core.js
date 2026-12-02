@@ -480,7 +480,10 @@
     S.history = ls.get("history", []);
     $("#provider").textContent = `prices: ${S.meta.provider}`;
     const notes = [];
-    if (S.meta.synthetic) notes.push("SYNTHETIC PRICES - not real market data. Set [market_data] provider = \"yahoo\" in config.toml.");
+    if (S.meta.demo) {
+      notes.push("DEMO DATA - every company, price, person and number on screen is invented. Not real market data, not investment advice.");
+      $("#cmd").placeholder = "NVRA  ·  NVRA GP  ·  HLCN REPORT  ·  BUY 10 NVRA  ·  HELP";
+    } else if (S.meta.synthetic) notes.push("SYNTHETIC PRICES - not real market data. Set [market_data] provider = \"yahoo\" in config.toml.");
     if (!S.meta.sec_ok) notes.push("SEC EDGAR needs your contact e-mail: set [sec] user_agent in config.toml to enable insider, 13F/13D and filing panels.");
     if (notes.length) { $("#banner").textContent = notes.join("  ·  "); $("#banner").hidden = false; }
     S.active = ls.get("active", null);

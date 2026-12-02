@@ -122,7 +122,7 @@ def build_context(s: "Services", ticker: str) -> dict:
         if isinstance((analyst or {}).get("changes"), pd.DataFrame) else [],
         "news": news_df.to_dict("records") if isinstance(news_df, pd.DataFrame) else [],
         "holdings": holdings.head(15).to_dict("records"), "events": events, "errors": errors,
-        "provider": s.md.name,
+        "provider": s.md.name, "demo": bool(getattr(s, "demo", False)),
     }
 
 

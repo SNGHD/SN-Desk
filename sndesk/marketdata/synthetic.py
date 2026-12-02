@@ -23,8 +23,11 @@ def _seed(*parts: object) -> int:
 class SyntheticMarketData(MarketData):
     name = "synthetic"
 
-    def __init__(self) -> None:
+    def __init__(self, anchors: dict[str, float] | None = None, salts: dict[str, str] | None = None) -> None:
         self._daily: dict[str, pd.DataFrame] = {}
+        # Demo mode: scale a symbol's series so it ends at a chosen price, and pick the random "shape" per symbol.
+        self.anchors = {k.upper(): float(v) for k, v in (anchors or {}).items()}
+        self.salts = {k.upper(): str(v) for k, v in (salts or {}).items()}
 
     def _days(self) -> list[date]:
         end = last_trading_day()
@@ -39,7 +42,7 @@ class SyntheticMarketData(MarketData):
         symbol = symbol.upper()
         if symbol in self._daily:
             return self._daily[symbol]
-        rng = np.random.RandomState(_seed(symbol))
+        rng = np.random.RandomState(_seed(symbol, self.salts[symbol]) if symbol in self.salts else _seed(symbol))
         days = self._days()
         n = len(days)
         start_price = 20 + rng.rand() * 280
@@ -57,6 +60,11 @@ class SyntheticMarketData(MarketData):
         idx = pd.DatetimeIndex([datetime(d.year, d.month, d.day, 16, 0, tzinfo=NY) for d in days]).normalize()
         df = pd.DataFrame({"open": open_, "high": high, "low": low, "close": close, "adj_close": close,
                            "volume": volume, "dividends": 0.0, "splits": 0.0}, index=idx)
+        anchor = self.anchors.get(symbol)
+        if anchor:
+            k = anchor / float(df["close"].iloc[-1])
+            for col in ("open", "high", "low", "close", "adj_close"):
+                df[col] = df[col] * k
         df = normalize_bars(df)
         self._daily[symbol] = df
         return df

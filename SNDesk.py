@@ -3,7 +3,9 @@
 Run from VS Code (F5) or a terminal:
 
     python SNDesk.py                 start the terminal and open the browser
-    python SNDesk.py --synthetic     start with offline synthetic prices (demo mode)
+    python SNDesk.py --synthetic     start with offline synthetic prices only
+    python SNDesk.py --demo          start on invented data (fake companies, prices, insiders); no network,
+                                     ignores your config.toml and keys; good for screenshots
     python SNDesk.py report SPY      build a one-click report (HTML + PDF)
     python SNDesk.py brief --send    build the morning brief and send it
     python SNDesk.py backtest sma_cross AAPL MSFT --start 2018-01-01
@@ -36,6 +38,11 @@ def make_services(args):
     from sndesk.config import load_config
     from sndesk.services import Services
 
+    if getattr(args, "demo", False):
+        from sndesk import demo
+        cfg = demo.demo_config(ROOT, getattr(args, "port", None))
+        demo.fresh_database(cfg)
+        return Services(cfg, demo=True)
     overrides = {}
     if getattr(args, "synthetic", False):
         overrides["market_data"] = {"provider": "synthetic"}
@@ -59,8 +66,11 @@ def cmd_serve(args) -> None:
     app = create_app(s, start_scheduler=not args.no_scheduler)
     url = f"http://{'localhost' if host in ('0.0.0.0', '127.0.0.1') else host}:{port}"
     print(f"\n  SN Desk terminal -> {url}\n  prices: {s.md.name} · data: {s.cfg.data_dir}\n  Ctrl+C to stop")
-    print("  Research and paper trading only - not investment advice. Third-party data is for personal use;\n"
-          "  see DATA_SOURCES.md and DISCLAIMER.md.\n")
+    if s.demo:
+        print("  DEMO MODE: every company, price, person and number is invented. No network, no keys, own database.\n")
+    else:
+        print("  Research and paper trading only - not investment advice. Third-party data is for personal use;\n"
+              "  see DATA_SOURCES.md and DISCLAIMER.md.\n")
     if s.cfg.get("app.open_browser", True) and not args.no_browser:
         threading.Timer(1.5, lambda: webbrowser.open(url)).start()
     uvicorn.run(app, host=host, port=port, log_level="warning")
@@ -122,7 +132,9 @@ def cmd_test(_args) -> None:
 def main(argv: list[str] | None = None) -> None:
     ensure_config()
     ap = argparse.ArgumentParser(prog="SN Desk", description="SN Desk trading research terminal")
-    ap.add_argument("--synthetic", action="store_true", help="offline demo prices (never use for decisions)")
+    ap.add_argument("--synthetic", action="store_true", help="offline synthetic prices (never use for decisions)")
+    ap.add_argument("--demo", action="store_true",
+                    help="run on invented data: fake companies, prices, insiders, news (no network, ignores your keys)")
     sub = ap.add_subparsers(dest="cmd")
     sp = sub.add_parser("serve", help="start the terminal (default)")
     for p in (ap, sp):

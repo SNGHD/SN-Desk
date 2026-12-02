@@ -19,7 +19,10 @@ log = logging.getLogger(__name__)
 
 
 class Services:
-    def __init__(self, cfg: Config | None = None, db_path: str | None = None, offline: bool = False):
+    def __init__(self, cfg: Config | None = None, db_path: str | None = None, offline: bool = False,
+                 demo: bool = False):
+        self.demo = demo  # demo mode: invented data only, see sndesk/demo
+        offline = offline or demo
         self.cfg = cfg or load_config()
         setup_logging(self.cfg.data_dir / "logs")
         self.db = Database(db_path or self.cfg.data_dir / "sndesk.db")
@@ -27,7 +30,11 @@ class Services:
         self.bus = EventBus()
         self.http = Http(self.db, self.feeds)
         self.http.offline = offline
-        self.md = make_market_data(self.cfg, self.db, self.feeds, self.http)
+        if demo:
+            from . import demo as demo_mode
+            self.md = demo_mode.market_data(self.cfg, self.db, self.feeds, self.http)
+        else:
+            self.md = make_market_data(self.cfg, self.db, self.feeds, self.http)
         self.costs = CostModel.from_config(self.cfg.section("paper"))
         self.broker = SimulatedBroker(
             self.db, self.md, costs=self.costs, account="paper",
@@ -38,25 +45,39 @@ class Services:
         self.replay = None  # current ReplaySession, if any
         self.scheduler = None
         self._seed_watchlist()
+        if demo:
+            from . import demo as demo_mode
+            demo_mode.prepare(self)
 
     # ------------------------------------------------------------ clients
     @cached_property
     def provider(self):
         """Raw (uncached) market data provider - used for intraday replay downloads."""
+        if self.demo:
+            return self.md.inner
         return make_provider(self.cfg, self.http)
 
     @cached_property
     def edgar(self):
+        if self.demo:
+            from .demo.sources import DemoEdgar
+            return DemoEdgar(self.http, self.cfg, self.db)
         from .sources.sec import Edgar
         return Edgar(self.http, self.cfg, self.db)
 
     @cached_property
     def figi(self):
+        if self.demo:
+            from .demo.sources import DemoFigi
+            return DemoFigi()
         from .sources.openfigi import OpenFigi
         return OpenFigi(self.http, self.cfg, self.db)
 
     @cached_property
     def fred(self):
+        if self.demo:
+            from .demo.sources import DemoFred
+            return DemoFred()
         from .sources.macro import Fred
         return Fred(self.http, self.cfg)
 

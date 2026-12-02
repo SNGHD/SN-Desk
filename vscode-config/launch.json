@@ -10,7 +10,15 @@
       "justMyCode": true
     },
     {
-      "name": "SN Desk (offline demo, synthetic prices)",
+      "name": "SN Desk (demo, invented data)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/SNDesk.py",
+      "args": ["--demo"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "SN Desk (random prices only)",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/SNDesk.py",

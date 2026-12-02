@@ -122,7 +122,7 @@ def forward_returns(md: MarketData, ticker: str, dates: list[str], horizon: int,
 
 
 def insider_scores(db: Database, md: MarketData, ticker: str | None = None, horizon: int = 63,
-                   min_trades: int = 1, prior: float = 4.0) -> pd.DataFrame:
+                   min_trades: int = 1, prior: float = 4.0, benchmark: str = "SPY") -> pd.DataFrame:
     """Historical hit rate of each insider's open-market purchases.
 
     hit = the stock beat the benchmark over the next ``horizon`` trading days.
@@ -135,7 +135,7 @@ def insider_scores(db: Database, md: MarketData, ticker: str | None = None, hori
     rows = []
     for (owner, tkr), g in df.groupby(["owner_cik", "ticker"]):
         dates = sorted(g["tx_date"].dropna().unique().tolist())
-        fr = forward_returns(md, tkr, dates, horizon)
+        fr = forward_returns(md, tkr, dates, horizon, benchmark)
         if fr.empty:
             continue
         rows.append({"owner_cik": owner, "owner_name": g["owner_name"].iloc[0], "ticker": tkr,

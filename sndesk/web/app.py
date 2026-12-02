@@ -103,9 +103,14 @@ def create_app(services: Services, start_scheduler: bool = True) -> FastAPI:
     @app.get("/api/meta")
     def meta():
         layouts = {r["name"]: json.loads(r["data"]) for r in s.db.query("SELECT name, data FROM layouts ORDER BY name")}
+        defaults = DEFAULT_LAYOUTS
+        if s.demo:
+            from ..demo import default_layouts
+            defaults = default_layouts(DEFAULT_LAYOUTS)
         return {"version": __version__, "panels": [p.describe() for p in PANELS.values()],
-                "provider": s.md.name, "synthetic": s.md.name == "synthetic", "watchlist": s.watchlist(),
-                "layouts": layouts or DEFAULT_LAYOUTS, "default_layouts": list(DEFAULT_LAYOUTS),
+                "provider": s.md.name, "synthetic": s.md.name == "synthetic", "demo": bool(s.demo),
+                "watchlist": s.watchlist(),
+                "layouts": layouts or defaults, "default_layouts": list(DEFAULT_LAYOUTS),
                 "last_layout": s.db.kv_get("last_layout"), "sec_ok": s.cfg.sec_user_agent_ok,
                 "market": market_status(), "completions": commands.completions("")}
 
@@ -132,7 +137,13 @@ def create_app(services: Services, start_scheduler: bool = True) -> FastAPI:
         spec = PANELS.get(pid)
         if not spec:
             raise HTTPException(404, f"no panel {pid}")
+        from ..demo import OFF as demo_off
         try:
+            if s.demo and pid in demo_off:
+                out = v.view(spec.title, v.notice(demo_off[pid]))
+                out.setdefault("meta", {})["generated"] = iso()
+                out["panel"] = spec.describe()
+                return JSONResponse(jsonable(out))
             ctx = PanelContext(services=s, ticker=(ticker or "").upper() or None, args=json.loads(args or "[]"),
                                params=json.loads(params or "{}"))
             out = spec.func(ctx)

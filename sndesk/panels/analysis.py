@@ -244,9 +244,11 @@ def backtest(ctx):
     if strat == "insider_cluster" and not events["insider_buys"].empty and raw.strip().upper() == "ALL":
         syms = sorted(events["insider_buys"]["ticker"].unique())
 
+    bench_sym = ctx.s.cfg.get("app.benchmark", "SPY")
+
     def make(a, b):
         return BacktestEngine(ctx.s.md, a, b or None, universe=syms, costs=ctx.s.costs,
-                              rf=float(ctx.s.cfg.get("app.risk_free_rate", 0.04)), events=events)
+                              benchmark=bench_sym, rf=float(ctx.s.cfg.get("app.risk_free_rate", 0.04)), events=events)
     blocks = [form]
     if p.get("walk_forward"):
         try:
@@ -271,14 +273,14 @@ def backtest(ctx):
     if err:
         return v.view("Backtester", form, err)
     m = res.metrics
-    keys = [("total_return", "Total return", "chg"), ("benchmark_return", "Benchmark (SPY)", "chg"), ("cagr", "CAGR", "pct"),
+    keys = [("total_return", "Total return", "chg"), ("benchmark_return", f"Benchmark ({bench_sym})", "chg"), ("cagr", "CAGR", "pct"),
             ("volatility", "Volatility", "pct"), ("sharpe", "Sharpe", "num"), ("sortino", "Sortino", "num"),
             ("max_drawdown", "Max drawdown", "pct"), ("benchmark_max_drawdown", "Bench max DD", "pct"),
             ("beta", "Beta", "num"), ("alpha", "Alpha", "chg"), ("trades", "Trades", "int"), ("turnover", "Turnover/yr", "num"),
             ("costs_paid", "Costs paid", "money"), ("exposure", "Avg exposure", "pct"), ("final_equity", "Final equity", "money")]
     blocks += [*[v.notice(w_) for w_ in res.warnings[:5]],
                v.kv([(label, m.get(k)) for k, label, _ in keys], fmts={label: f for _, label, f in keys}, cols=3),
-               v.line_chart({"Strategy": res.equity, "SPY": res.benchmark}, title="Equity", y_fmt="money"),
+               v.line_chart({"Strategy": res.equity, bench_sym: res.benchmark}, title="Equity", y_fmt="money"),
                v.line_chart({"Drawdown": risk.drawdown(res.equity)}, title="Drawdown", y_fmt="pct", area=True),
                v.table(res.trades.sort_values("date", ascending=False) if not res.trades.empty else res.trades,
                        [("date", "Date", "date"), ("symbol", "Symbol", "ticker"), ("side", "Side", "side"),

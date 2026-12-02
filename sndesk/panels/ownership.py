@@ -117,7 +117,8 @@ def clusters(ctx):
        help="Historical hit rate of each insider's purchases vs SPY")
 def insider_scores(ctx):
     horizon = int(ctx.param("horizon", 63))
-    df, err = attempt(lambda: ins.insider_scores(ctx.s.db, ctx.s.md, ticker=ctx.ticker, horizon=horizon),
+    df, err = attempt(lambda: ins.insider_scores(ctx.s.db, ctx.s.md, ticker=ctx.ticker, horizon=horizon,
+                                         benchmark=ctx.s.cfg.get("app.benchmark", "SPY")),
                       "insider scoring", pd.DataFrame())
     return v.view(f"Insider Scoring {ctx.ticker or '(all)'}", err,
                   v.form("set_params", [{"name": "horizon", "label": "Horizon (trading days)", "type": "number",

@@ -14,6 +14,10 @@ so read the current terms before relying on a source.
 * Names of insiders and members of Congress in filings are personal data. They are public records, but keep them
   local. If you are in the EU/EEA, do not build a public service or publish a dataset from them without legal advice.
 
+**Demo mode** (`python SNDesk.py --demo`) uses none of these sources. Every company, price, person, fund and
+number in it is invented, it never touches the network, and it ignores your keys. Screenshots and reports made in
+demo mode therefore show no third-party data.
+
 ## How each source is accessed
 
 | Source | Used for | Access | Notes |

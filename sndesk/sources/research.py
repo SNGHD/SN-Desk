@@ -280,7 +280,7 @@ def earnings_calendar(s: "Services", symbols: list[str], days: int = 21) -> pd.D
         dates = cal.get("Earnings Date") or []
         for d in dates[:1]:
             rows.append({"date": str(d), "ticker": sym, "time": None, "eps_est": cal.get("Earnings Average"),
-                         "eps_actual": None, "rev_est": cal.get("Revenue Average"), "source": "yahoo"})
+                         "eps_actual": None, "rev_est": cal.get("Revenue Average"), "source": "demo" if s.demo else "yahoo"})
     df = pd.DataFrame(rows)
     if df.empty:
         return df

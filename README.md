@@ -32,8 +32,15 @@ DISCLAIMER.md  DATA_SOURCES.md  SECURITY.md  THIRD_PARTY_LICENSES.md  LICENSE
    ```
 5. Press **F5** and pick **SN Desk terminal**, or double-click `run.bat`. The browser opens at http://localhost:8050.
 
-To try the terminal without internet, use **SN Desk (offline demo, synthetic prices)**. Its prices are
-generated, not real.
+To look around without internet, or to take screenshots without showing anyone else's data, run the **demo mode**:
+pick **SN Desk (demo, invented data)** in VS Code or run `python SNDesk.py --demo`. Every company (`NVRA`, `HLCN`,
+`ZELV`, …), price, insider trade, news item, fund and macro number in it is invented. Demo mode never touches the
+network, never reads your `config.toml` or API keys, and uses its own throw-away database in `data/demo/`. It opens at
+http://localhost:8051, so the layouts you saved for your real terminal stay untouched. Real tickers are refused. A few
+panels that only make sense with real outside data (Norway, International, Factors, the AI analyst, bond search) say
+so instead of showing numbers. Demo mode is for looking around, not for research.
+
+`--synthetic` is the older, smaller cousin: it only swaps the prices for random ones and leaves everything else live.
 
 ## 2. Using the terminal
 
@@ -168,7 +175,9 @@ websites, and rejects requests from other web pages. See [SECURITY.md](SECURITY.
 ## 8. Command-line tools
 
 ```
-python SNDesk.py --synthetic           offline demo
+python SNDesk.py --demo                demo mode: invented companies, prices, insiders, news (no network)
+python SNDesk.py --synthetic           random prices only, everything else live
+python SNDesk.py --demo report NVRA    sample report built from invented data
 python SNDesk.py report NVDA           report to data/reports
 python SNDesk.py brief --send          morning brief now
 python SNDesk.py backtest momentum AAPL MSFT NVDA AMZN GOOGL --start 2016-01-01

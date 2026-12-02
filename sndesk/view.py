@@ -15,10 +15,13 @@ import pandas as pd
 from .util import jsonable
 
 TICKER_COLS = {"ticker", "symbol", "issuer_ticker"}
+DEMO_SOURCE: str | None = None  # set in demo mode so no panel names a real data source for invented numbers
 
 
 def view(title: str, *blocks: dict | None, source: str | None = None, asof: Any = None,
          note: str | None = None, ticker: str | None = None) -> dict:
+    if DEMO_SOURCE:
+        source, note = DEMO_SOURCE, None
     return {"title": title, "ticker": ticker, "blocks": [b for b in blocks if b],
             "meta": {"source": source, "asof": jsonable(asof), "note": note}}
 
